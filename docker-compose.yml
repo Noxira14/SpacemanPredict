@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  backend:
+    build: .
+    command: node server.js
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - ADMIN_TELEGRAM_ID=${ADMIN_TELEGRAM_ID}
+      - DB_PATH=/app/data/spaceman_predict.db
+      - PORT=3000
+      - ADMIN_API_TOKEN=${ADMIN_API_TOKEN}
+      - USER_API_TOKEN=${USER_API_TOKEN}
+    restart: always
+
+  telegram-bot:
+    build: .
+    command: node bot/index.js
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - ADMIN_TELEGRAM_ID=${ADMIN_TELEGRAM_ID}
+      - DB_PATH=/app/data/spaceman_predict.db
+      - ADMIN_API_TOKEN=${ADMIN_API_TOKEN}
+      - USER_API_TOKEN=${USER_API_TOKEN}
+    restart: always
+    depends_on:
+      - backend
+
+
